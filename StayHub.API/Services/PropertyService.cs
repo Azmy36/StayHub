@@ -102,7 +102,7 @@ public class PropertyService : IPropertyService
         return (await GetPropertyByIdAsync(property.Id))!;
     }
 
-    public async Task<PropertyDetailDto?> UpdatePropertyAsync(int id, string userId, UpdatePropertyDto dto)
+    public async Task<PropertyDetailDto?> UpdatePropertyAsync(int id, string userId, UpdatePropertyDto dto, bool isAdmin = false)
     {
         var property = await _context.Properties
             .Include(p => p.HostProfile)
@@ -110,8 +110,8 @@ public class PropertyService : IPropertyService
 
         if (property == null) return null;
 
-        // Only the owning host can update
-        if (property.HostProfile.UserId != userId)
+        // Only the owning host can update, or Admin can update anything
+        if (property.HostProfile.UserId != userId && !isAdmin)
             throw new UnauthorizedAccessException("You can only update your own properties.");
 
         if (dto.Title != null) property.Title = dto.Title;
@@ -150,7 +150,7 @@ public class PropertyService : IPropertyService
         return (await GetPropertyByIdAsync(id))!;
     }
 
-    public async Task<bool> DeletePropertyAsync(int id, string userId)
+    public async Task<bool> DeletePropertyAsync(int id, string userId, bool isAdmin = false)
     {
         var property = await _context.Properties
             .Include(p => p.HostProfile)
@@ -158,7 +158,8 @@ public class PropertyService : IPropertyService
 
         if (property == null) return false;
 
-        if (property.HostProfile.UserId != userId)
+        // Only the owning host can delete, or Admin can delete anything
+        if (property.HostProfile.UserId != userId && !isAdmin)
             throw new UnauthorizedAccessException("You can only delete your own properties.");
 
         _context.Properties.Remove(property);

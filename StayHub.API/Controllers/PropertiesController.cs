@@ -59,7 +59,8 @@ public class PropertiesController : ControllerBase
 
         try
         {
-            var property = await _propertyService.UpdatePropertyAsync(id, userId, dto);
+            var isAdmin = User.IsInRole("Admin");
+            var property = await _propertyService.UpdatePropertyAsync(id, userId, dto, isAdmin);
             if (property == null) return NotFound();
             return Ok(property);
         }
@@ -78,7 +79,8 @@ public class PropertiesController : ControllerBase
 
         try
         {
-            var result = await _propertyService.DeletePropertyAsync(id, userId);
+            var isAdmin = User.IsInRole("Admin");
+            var result = await _propertyService.DeletePropertyAsync(id, userId, isAdmin);
             if (!result) return NotFound();
             return NoContent();
         }

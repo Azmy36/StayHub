@@ -51,6 +51,18 @@ public class AuthService : IAuthService
 
         await _userManager.AddToRoleAsync(user, role);
 
+        // Automatically create a HostProfile if the user is a Host
+        if (role == "Host")
+        {
+            var hostProfile = new HostProfile
+            {
+                UserId = user.Id,
+                Bio = "Welcome to my home!" // Default bio
+            };
+            _context.HostProfiles.Add(hostProfile);
+            await _context.SaveChangesAsync();
+        }
+
         return await GenerateAuthResponseAsync(user);
     }
 

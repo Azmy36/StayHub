@@ -71,10 +71,16 @@ public class ReservationService : IReservationService
         return await GetReservationDtoByIdAsync(reservation.Id);
     }
 
-    public async Task<IEnumerable<ReservationDto>> GetMyReservationsAsync(string guestId)
+    public async Task<IEnumerable<ReservationDto>> GetMyReservationsAsync(string guestId, bool isAdmin = false)
     {
-        return await _context.Reservations
-            .Where(r => r.GuestId == guestId)
+        var query = _context.Reservations.AsQueryable();
+
+        if (!isAdmin)
+        {
+            query = query.Where(r => r.GuestId == guestId);
+        }
+
+        return await query
             .AsNoTracking()
             .Select(r => new ReservationDto
             {
@@ -136,7 +142,7 @@ public class ReservationService : IReservationService
         return await GetReservationDtoByIdAsync(id);
     }
 
-    public async Task<bool> CancelReservationAsync(int id, string userId)
+    public async Task<bool> CancelReservationAsync(int id, string userId, bool isAdmin = false)
     {
         var reservation = await _context.Reservations
             .Include(r => r.Property)
@@ -145,11 +151,11 @@ public class ReservationService : IReservationService
 
         if (reservation == null) return false;
 
-        // Guest can cancel their own, or host can cancel reservations on their property
+        // Guest can cancel their own, or host can cancel reservations on their property, or Admin can cancel anything
         var isGuest = reservation.GuestId == userId;
         var isHost = reservation.Property.HostProfile.UserId == userId;
 
-        if (!isGuest && !isHost)
+        if (!isGuest && !isHost && !isAdmin)
             throw new UnauthorizedAccessException("You can only cancel your own reservations.");
 
         if (reservation.Status == ReservationStatus.Completed)

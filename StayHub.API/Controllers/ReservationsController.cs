@@ -41,8 +41,8 @@ public class ReservationsController : ControllerBase
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return Unauthorized();
-
-        var reservations = await _reservationService.GetMyReservationsAsync(userId);
+        var isAdmin = User.IsInRole("Admin");
+        var reservations = await _reservationService.GetMyReservationsAsync(userId, isAdmin);
         return Ok(reservations);
     }
 
@@ -84,7 +84,8 @@ public class ReservationsController : ControllerBase
 
         try
         {
-            var result = await _reservationService.CancelReservationAsync(id, userId);
+            var isAdmin = User.IsInRole("Admin");
+            var result = await _reservationService.CancelReservationAsync(id, userId, isAdmin);
             if (!result) return NotFound();
             return Ok(new { Message = "Reservation cancelled successfully." });
         }

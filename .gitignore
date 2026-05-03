@@ -1,3 +1,4 @@
+# .NET
 [Bb]in/
 [Oo]bj/
 .vs/
@@ -10,11 +11,20 @@ appsettings.Development.json
 *.db
 *.db-shm
 *.db-wal
+
+# Node / Frontend
+node_modules/
+dist/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# AI / Tools
 .gemini/
 build_output.txt
-error_details.txt
-build_log_full.txt
-build_log_utf8.txt
-build_utf8.txt
 error_details.txt
 temp/

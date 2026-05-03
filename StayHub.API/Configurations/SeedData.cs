@@ -38,7 +38,7 @@ public static class SeedData
             await userManager.AddToRoleAsync(adminUser, "Admin");
         }
 
-        // Seed sample Amenities
+        // Seed sample Amenities (Required for the 'Host your home' form)
         if (!context.Amenities.Any())
         {
             context.Amenities.AddRange(
